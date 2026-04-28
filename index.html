@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You 💙</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* 💙 BACKGROUND */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+
+  background: linear-gradient(135deg, #4facfe, #00c6ff, #6dd5fa);
+  background-size: 300% 300%;
+  animation: gradientMove 10s ease infinite;
+}
+
+@keyframes gradientMove {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+/* ✨ glowing circles */
+.bg-circle {
+  position:absolute;
+  border-radius:50%;
+  filter: blur(80px);
+  opacity:0.5;
+  animation: float 12s infinite alternate ease-in-out;
+}
+
+.c1 { width:300px; height:300px; background:#66ccff; top:10%; left:10%; }
+.c2 { width:250px; height:250px; background:#3399ff; bottom:10%; right:10%; }
+.c3 { width:200px; height:200px; background:#99ddff; top:50%; left:50%; }
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50px); }
+}
+
+/* 🧊 card */
+#card {
+  width: 360px;
+  padding: 25px;
+  border-radius: 20px;
+  backdrop-filter: blur(12px);
+  background: rgba(255,255,255,0.15);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+  text-align:center;
+  z-index:2;
+}
+
+/* text */
+#text {
+  font-size:1.6rem;
+  color:white;
+  min-height:80px;
+}
+
+/* image */
+.mainImg {
+  width:120px;
+  border-radius:12px;
+  margin:10px 0;
+}
+
+/* input/button */
+input, button {
+  padding:10px;
+  border-radius:20px;
+  border:none;
+  margin-top:10px;
+}
+
+button {
+  background:#4facfe;
+  color:white;
+  cursor:pointer;
+}
+
+/* final */
+#finalBox { display:none; }
+
+.final-card {
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  padding:20px;
+  border-radius:20px;
+}
+
+.final-text {
+  font-size:1.4rem;
+  color:white;
+  margin-bottom:10px;
+}
+
+.final-img {
+  width:100px;
+  border-radius:12px;
+  margin-bottom:10px;
+}
+
+/* buttons */
+.btn-group {
+  display:flex;
+  justify-content:center;
+  gap:15px;
+}
+
+/* 😏 NO */
+#noBtn { position:relative; }
+
+/* 🎬 FULL VIDEO */
+#videoBox {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  background:black;
+}
+
+video {
+  width:100vw;
+  height:100vh;
+  object-fit:cover;
+}
+
+/* 💙 hearts */
+.heart {
+  position:absolute;
+  color:#66ccff;
+  font-size:20px;
+  animation: floatUp 5s linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(100vh); opacity:0; }
+  50% { opacity:1; }
+  100% { transform: translateY(-10vh); opacity:0; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 💫 background circles -->
+<div class="bg-circle c1"></div>
+<div class="bg-circle c2"></div>
+<div class="bg-circle c3"></div>
+
+<div id="card">
+
+  <div id="text"></div>
+  <img id="img" class="mainImg" src="1.png">
+
+  <input id="nameInput" placeholder="Enter your name 💙"><br>
+  <button id="startBtn">Start</button>
+
+  <!-- FINAL -->
+  <div id="finalBox">
+    <div class="final-card">
+      <p class="final-text">Will you stay with me forever? 💙</p>
+      <img src="1.png" class="final-img">
+
+      <div class="btn-group">
+        <button id="yesBtn">YES 💙</button>
+        <button id="noBtn">NO ❌</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 🎬 VIDEO -->
+<div id="videoBox">
+  <video id="video">
+    <source src="Video.mp4" type="video/mp4">
+  </video>
+</div>
+
+<script>
+const messages = [
+  name => `Hey ${name} 💙`,
+  () => "Every second… every minute…",
+  () => "I keep thinking about you 💭",
+  () => "Even in silence… it's only you ✨",
+  () => "My first thought… my last thought 🌙",
+  () => "You are my whole world 💙"
+];
+
+const images = ["1.png","2.png","3.png","4.png","5.png","1.png"];
+
+let i = 0;
+let userName = "";
+
+const text = document.getElementById("text");
+const img = document.getElementById("img");
+const finalBox = document.getElementById("finalBox");
+
+/* typing */
+function type(msg, cb){
+  text.innerHTML="";
+  let j=0;
+  function t(){
+    if(j<msg.length){
+      text.innerHTML+=msg[j];
+      j++;
+      setTimeout(t,30);
+    } else {
+      setTimeout(cb,800);
+    }
+  }
+  t();
+}
+
+function next(){
+  if(i < messages.length){
+    let m = messages[i](userName);
+    img.src = images[i];
+    type(m, ()=>{
+      i++;
+      next();
+    });
+  } else {
+    text.innerHTML="";
+    img.style.display="none";
+    finalBox.style.display="block";
+  }
+}
+
+/* start */
+document.getElementById("startBtn").onclick = ()=>{
+  userName = document.getElementById("nameInput").value || "You";
+  document.getElementById("nameInput").style.display="none";
+  document.getElementById("startBtn").style.display="none";
+  next();
+};
+
+/* 😏 NO escape */
+document.getElementById("noBtn").onmouseover = function(){
+  this.style.position="absolute";
+  this.style.top = Math.random()*80 + "%";
+  this.style.left = Math.random()*80 + "%";
+};
+
+/* 🎬 video */
+const videoBox = document.getElementById("videoBox");
+const video = document.getElementById("video");
+
+document.getElementById("yesBtn").onclick = ()=>{
+  document.getElementById("card").style.display="none";
+  videoBox.style.display="block";
+  video.play();
+};
+
+/* 💙 hearts after video */
+video.onended = ()=>{
+  for(let i=0;i<30;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerText="💙";
+    h.style.left=Math.random()*100+"vw";
+    document.body.appendChild(h);
+  }
+};
+</script>
+
+</body>
+</html>
